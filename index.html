@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIKEPS - Private Server</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===================== VARIABLES ===================== */
+:root {
+  --bg-dark: #0d0305;
+  --bg-card: #1a0508;
+  --bg-card2: #220608;
+  --red-main: #cc1a1a;
+  --red-light: #e02020;
+  --red-dark: #8b0000;
+  --gold: #d4a017;
+  --gold-light: #f0c040;
+  --white: #ffffff;
+  --gray: #aaaaaa;
+  --text-muted: #888;
+  --font-title: 'Bangers', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+
+/* ===================== RESET ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-dark);
+  color: var(--white);
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+img { max-width: 100%; }
+
+/* ===================== INTRO OVERLAY ===================== */
+#intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(ellipse at center, #1a0000 0%, #000000 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#intro-overlay.hidden { opacity: 0; visibility: hidden; }
+.intro-logo {
+  width: 140px;
+  animation: introPulse 1.5s ease-in-out infinite alternate;
+}
+/* Fallback if no logo image */
+.intro-logo-text {
+  font-family: var(--font-title);
+  font-size: 64px;
+  letter-spacing: 4px;
+  color: var(--white);
+  text-shadow: 3px 3px 0 var(--red-main), -1px -1px 0 var(--red-dark);
+  animation: introPulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes introPulse {
+  from { transform: scale(1); filter: brightness(1); }
+  to   { transform: scale(1.06); filter: brightness(1.2); }
+}
+.intro-title {
+  font-family: var(--font-title);
+  font-size: 18px;
+  letter-spacing: 6px;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+.intro-info-box {
+  background: rgba(200,20,20,0.12);
+  border: 1px solid rgba(200,20,20,0.35);
+  border-radius: 16px;
+  padding: 22px 32px;
+  max-width: 340px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #ddd;
+}
+.intro-info-box b { color: var(--gold-light); }
+.intro-enter-btn {
+  background: linear-gradient(135deg, var(--red-main), var(--red-dark));
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 16px;
+  padding: 14px 48px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 24px rgba(200,0,0,0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.intro-enter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(200,0,0,0.7);
+}
+.intro-music-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===================== VIDEO BACKGROUND ===================== */
+#video-bg-wrapper {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  overflow: hidden;
+}
+#bg-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+}
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(100,0,0,0.3) 0%, rgba(0,0,0,0.85) 100%);
+}
+
+/* ===================== NAVBAR ===================== */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: rgba(13,3,5,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(200,20,20,0.2);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-logo-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.nav-logo-placeholder {
+  width: 42px; height: 42px;
+  background: var(--red-main);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-title);
+  font-size: 20px;
+  color: white;
+}
+.nav-title {
+  font-family: var(--font-title);
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--white);
+  text-shadow: 2px 2px 0 var(--red-main);
+}
+.nav-hamburger {
+  width: 46px; height: 46px;
+  background: var(--red-dark);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav-hamburger span {
+  display: block;
+  width: 22px; height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: 0.3s;
+}
+.nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* Mobile menu */
+#mobile-menu {
+  display: none;
+  position: fixed;
+  top: 72px; left: 0; right: 0;
+  background: rgba(15,3,5,0.98);
+  backdrop-filter: blur(16px);
+  z-index: 999;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(200,20,20,0.3);
+}
+#mobile-menu.open { display: block; }
+#mobile-menu a {
+  display: block;
+  padding: 14px 30px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1px;
+  border-left: 3px solid transparent;
+  transition: 0.2s;
+}
+#mobile-menu a:hover { border-left-color: var(--red-main); background: rgba(200,20,20,0.1); }
+
+/* ===================== HERO SECTION ===================== */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 60px;
+  position: relative;
+}
+.hero-logo-img {
+  width: 180px;
+  margin-bottom: 16px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(200,20,20,0.5));
+  animation: float 3s ease-in-out infinite;
+}
+.hero-logo-text {
+  font-family: var(--font-title);
+  font-size: 88px;
+  letter-spacing: 6px;
+  line-height: 0.9;
+  color: var(--white);
+  text-shadow: 4px 4px 0 var(--red-main), -2px -2px 0 var(--red-dark), 0 0 40px rgba(200,0,0,0.4);
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.hero-tagline {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin: 8px 0 20px;
+}
+.server-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,180,0,0.15);
+  border: 1px solid rgba(0,200,0,0.3);
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #6eff6e;
+  margin-bottom: 12px;
+}
+.server-badge .dot {
+  width: 8px; height: 8px;
+  background: #4eff4e;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #4eff4e;
+  animation: pulse-dot 1.5s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+.hero-welcome {
+  color: var(--gray);
+  font-size: 14px;
+  margin-bottom: 36px;
+  font-style: italic;
+}
+.hero-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+}
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(135deg, #e02020, #8b0000);
+  color: white;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 16px 32px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(200,0,0,0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.5px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(200,0,0,0.6); }
+.btn-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(255,255,255,0.07);
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 15px 32px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer;
+  transition: background 0.2s;
+  letter-spacing: 0.5px;
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+/* ===================== STATS ===================== */
+#stats {
+  padding: 40px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.stat-card {
+  background: rgba(30,5,8,0.85);
+  border: 1px solid rgba(180,20,20,0.25);
+  border-radius: 16px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 22px;
+  font-weight: 900;
+  backdrop-filter: blur(8px);
+}
+.stat-card i { color: var(--gold-light); font-size: 22px; }
+.stat-label { font-size: 13px; font-weight: 600; color: var(--gray); margin-left: 4px; }
+.chevron-down {
+  text-align: center;
+  padding: 10px 0 20px;
+  color: var(--gold);
+  font-size: 20px;
+  animation: bounce 1.5s infinite;
+}
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* ===================== SECTION COMMON ===================== */
+section { padding: 60px 20px; }
+.section-label-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--red-main), var(--red-dark));
+  color: white;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 9px 20px;
+  border-radius: 50px;
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+.section-title {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.section-sub {
+  color: var(--gray);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+/* ===================== UPDATES ===================== */
+#updates { max-width: 560px; margin: 0 auto; padding: 60px 20px; }
+.update-slider-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.slider-btn {
+  width: 38px; height: 38px;
+  background: rgba(200,20,20,0.3);
+  border: none; border-radius: 50%;
+  color: white; font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.slider-btn:hover { background: var(--red-main); }
+.slider-dots { display: flex; gap: 8px; }
+.slider-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  transition: background 0.3s;
+}
+.slider-dot.active { background: var(--gold-light); }
+.update-card {
+  background: rgba(30,5,8,0.9);
+  border: 1px solid rgba(180,20,20,0.3);
+  border-radius: 20px;
+  padding: 24px;
+  backdrop-filter: blur(10px);
+  display: none;
+}
+.update-card.active { display: block; }
+.update-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.update-icon-box {
+  width: 52px; height: 52px;
+  background: var(--gold);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  color: #1a0a00;
+  flex-shrink: 0;
+}
+.update-type-badge {
+  background: var(--gold-light);
+  color: #1a0a00;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.update-date { font-size: 12px; color: var(--gray); margin-top: 4px; }
+.update-title-text {
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--gold-light);
+  margin-bottom: 12px;
+}
+.update-banner {
+  width: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  height: 160px;
+  background: rgba(100,20,20,0.4);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gray);
+  font-size: 13px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.update-banner img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.update-body { font-size: 14px; line-height: 1.75; color: #ddd; }
+.update-body b { color: var(--white); }
+.update-body i { color: var(--gold-light); font-style: italic; }
+.update-highlight {
+  display: inline-block;
+  font-family: monospace;
+  background: rgba(200,50,50,0.2);
+  border: 1px solid rgba(200,50,50,0.3);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #ff9090;
+}
+.update-subtitle { color: var(--gold-light); font-weight: 900; font-size: 15px; margin: 14px 0 8px; }
+.update-list { padding-left: 16px; }
+.update-list li { font-size: 14px; color: #ddd; margin-bottom: 4px; position: relative; padding-left: 12px; }
+.update-list li::before { content: '•'; position: absolute; left: 0; color: var(--red-main); }
+
+/* ===================== HOW TO CONNECT ===================== */
+#connect { max-width: 560px; margin: 0 auto; padding: 60px 20px; }
+.connect-intro {
+  font-size: 14px;
+  color: var(--gray);
+  text-align: center;
+  margin-bottom: 28px;
+  line-height: 1.7;
+}
+.connect-card {
+  background: rgba(30,5,8,0.9);
+  border: 1px solid rgba(180,20,20,0.3);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+}
+.connect-card-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 18px;
+}
+.connect-icon-box {
+  width: 50px; height: 50px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.bg-green { background: #1a3a1a; color: #5aff5a; }
+.bg-blue  { background: #1a2040; color: #5ab0ff; }
+.bg-win   { background: #1a2035; color: #5d9fff; }
+.bg-apple { background: #2a2a2a; color: #ffaa30; }
+.connect-card-title { font-weight: 900; font-size: 18px; }
+.connect-steps { padding: 0; }
+.connect-steps li {
+  font-size: 14px;
+  color: #ddd;
+  margin-bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+.step-num {
+  min-width: 24px; height: 24px;
+  background: var(--red-dark);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.code-block {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(200,20,20,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 8px 0 4px;
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--gold-light);
+  word-break: break-all;
+  line-height: 1.6;
+}
+.connect-note {
+  font-size: 12px;
+  color: var(--gold);
+  font-style: italic;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.highlight-link { color: var(--gold-light); font-weight: 700; }
+
+/* ===================== TEAM ===================== */
+#team { max-width: 560px; margin: 0 auto; padding: 60px 20px; text-align: center; }
+.team-subtitle { color: var(--gray); font-size: 14px; margin: 8px 0 36px; max-width: 340px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+.team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.team-card-single { grid-column: 1 / -1; max-width: 220px; margin: 0 auto; }
+.team-card {
+  background: rgba(30,5,8,0.9);
+  border: 1px solid rgba(180,20,20,0.3);
+  border-radius: 18px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.team-card:hover { transform: translateY(-4px); border-color: rgba(200,20,20,0.6); }
+.team-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--red-main);
+  object-fit: cover;
+  background: rgba(100,20,20,0.5);
+  overflow: hidden;
+}
+.team-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.team-avatar-placeholder {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--red-main);
+  background: rgba(80,10,10,0.8);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-title);
+  font-size: 28px;
+  color: var(--red-light);
+}
+.team-name { font-weight: 900; font-size: 17px; }
+.team-role {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+}
+.role-owner { color: var(--gold-light); }
+.role-coder { color: #e05050; }
+.role-staff  { color: #7b5fff; }
+.role-mod    { color: #5aafff; }
+
+/* ===================== SUPPORT ===================== */
+#support { max-width: 560px; margin: 0 auto; padding: 60px 20px; text-align: center; }
+.support-center-logo {
+  margin: 24px auto;
+  font-family: var(--font-title);
+  font-size: 48px;
+  letter-spacing: 3px;
+  color: white;
+  text-shadow: 3px 3px 0 var(--red-main);
+}
+.support-card {
+  background: rgba(30,5,8,0.9);
+  border: 1px solid rgba(180,20,20,0.3);
+  border-radius: 20px;
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+}
+.support-card-title {
+  font-weight: 900;
+  font-size: 18px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.support-card-text { font-size: 14px; color: #ccc; line-height: 1.7; margin-bottom: 20px; }
+.support-card-text b { color: white; }
+.support-card-text span { color: var(--gold-light); font-weight: 700; }
+.support-btns { display: flex; flex-direction: column; gap: 10px; }
+.supp-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s;
+  text-decoration: none;
+}
+.supp-btn:hover { opacity: 0.85; }
+.supp-btn-inner { display: flex; align-items: center; gap: 12px; }
+.supp-btn-label { font-size: 11px; font-weight: 600; opacity: 0.8; }
+.btn-discord { background: #5865f2; color: white; }
+.btn-shop    { background: var(--red-main); color: white; }
+.btn-wa      { background: #25d366; color: white; }
+
+/* ===================== FAQ ===================== */
+#faq { max-width: 560px; margin: 0 auto; padding: 60px 20px; }
+.faq-section-label { color: var(--gray); font-size: 14px; text-align: center; margin-bottom: 8px; line-height: 1.6; }
+.faq-bot-img { text-align: center; margin: 20px 0; }
+.faq-bot-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, #5522aa, #8844ff);
+  border-radius: 20px;
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 4px 20px rgba(100,0,200,0.4);
+}
+.faq-card-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px;
+}
+.faq-title-badge {
+  background: var(--gold);
+  color: #1a0a00;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 3px 12px;
+  border-radius: 50px;
+  letter-spacing: 1px;
+}
+.faq-item {
+  background: rgba(30,5,8,0.9);
+  border: 1px solid rgba(180,20,20,0.25);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.faq-question {
+  padding: 16px 20px;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.2s;
+  gap: 12px;
+}
+.faq-question:hover { background: rgba(200,20,20,0.08); }
+.faq-toggle {
+  width: 30px; height: 30px; min-width: 30px;
+  background: var(--red-main);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.3s;
+}
+.faq-toggle.open { background: #333; transform: rotate(45deg); }
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+  font-size: 14px;
+  color: #ccc;
+  line-height: 1.75;
+}
+.faq-answer.open { max-height: 300px; }
+.faq-answer-inner { padding: 0 20px 18px; }
+
+/* ===================== FOOTER ===================== */
+footer {
+  background: rgba(8,0,2,0.95);
+  border-top: 1px solid rgba(200,20,20,0.2);
+  padding: 50px 24px 30px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: var(--font-title);
+  font-size: 42px;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 var(--red-main);
+  margin-bottom: 14px;
+}
+.footer-desc {
+  color: var(--gray);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 380px;
+  margin: 0 auto 24px;
+}
+.footer-socials {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+.social-btn {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  color: #bbb;
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+}
+.social-btn:hover { background: var(--red-main); color: white; }
+.footer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 40px;
+  max-width: 320px;
+  margin: 0 auto 32px;
+}
+.footer-links-title {
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 12px;
+  grid-column: 1 / -1;
+  display: none;
+}
+.footer-col-title {
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.footer-col a {
+  display: block;
+  color: var(--gray);
+  font-size: 14px;
+  padding: 5px 0;
+  transition: color 0.2s;
+  text-align: left;
+}
+.footer-col a:hover { color: white; }
+.footer-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 20px 0; }
+.footer-bottom { color: var(--text-muted); font-size: 11px; line-height: 1.8; }
+.footer-bottom a { color: var(--gray); }
+
+/* ===================== MUSIC PLAYER ===================== */
+#music-bar {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(20,5,8,0.92);
+  border: 1px solid rgba(200,20,20,0.3);
+  border-radius: 50px;
+  padding: 8px 14px 8px 8px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.music-btn {
+  width: 36px; height: 36px;
+  background: var(--red-main);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.music-info {
+  font-size: 11px;
+  color: var(--gray);
+  max-width: 110px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.music-info b { color: white; font-size: 12px; display: block; }
+.music-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+}
+.eq-bar {
+  width: 3px;
+  background: var(--gold-light);
+  border-radius: 2px;
+  animation: eqAnim 0.8s ease-in-out infinite alternate;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.2s; }
+.eq-bar:nth-child(3) { animation-delay: 0.1s; }
+@keyframes eqAnim {
+  from { height: 4px; } to { height: 14px; }
+}
+.eq-bar.paused { animation-play-state: paused; height: 4px !important; }
+
+/* ===================== SCROLL TO TOP ===================== */
+#scroll-top {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  z-index: 800;
+  width: 44px; height: 44px;
+  background: var(--red-main);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(200,0,0,0.4);
+  transition: opacity 0.3s;
+}
+#scroll-top.show { display: flex; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (min-width: 600px) {
+  .hero-btns { flex-direction: row; max-width: 100%; justify-content: center; }
+  .btn-primary, .btn-secondary { width: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ====== AUDIO (Change src to your music URL) ====== -->
+<audio id="bg-music" loop>
+  <!-- TO CHANGE MUSIC: replace the src below with your audio file URL -->
+  <source src="musik1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ====== VIDEO BACKGROUND ====== -->
+<div id="video-bg-wrapper">
+  <!-- TO CHANGE VIDEO: replace src below with your video file URL -->
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="anime1.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+</div>
+
+<!-- ====== INTRO OVERLAY ====== -->
+<div id="intro-overlay">
+  <!-- TO CHANGE LOGO: replace src on img below, or remove img and keep .intro-logo-text -->
+  <!-- <img src="your-logo.png" alt="LIKEPS" class="intro-logo"> -->
+  <div class="intro-logo-text">LIKEPS</div>
+  <div class="intro-title">Private Server</div>
+  <div class="intro-info-box">
+    <b>Selamat datang di LIKEPS!</b><br><br>
+    Server private dengan <b>custom items</b>, <b>daily rewards</b>, dan komunitas aktif.<br>
+    Main gratis di Android, iOS & PC.<br><br>
+    <i style="font-size:12px;color:#aaa;">hanya owner server yang ingin membuat orang lain senang</i>
+  </div>
+  <button class="intro-enter-btn" onclick="enterSite()">
+    <i class="fa-solid fa-play"></i>&nbsp; Masuk ke LIKEPS
+  </button>
+  <div class="intro-music-note">
+    <i class="fa-solid fa-music"></i> developer by fatah x fer
+  </div>
+</div>
+
+<!-- ====== NAVBAR ====== -->
+<nav id="navbar">
+  <div class="nav-brand">
+    <!-- TO CHANGE LOGO: replace src below, or remove img and keep .nav-logo-placeholder -->
+    <!-- <img src="your-logo.png" alt="LIKEPS" class="nav-logo-img"> -->
+    <div class="nav-logo-placeholder">L</div>
+    <span class="nav-title">LIKEPS</span>
+  </div>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div id="mobile-menu">
+  <a href="#hero" onclick="closeMenu()"><i class="fa-solid fa-house" style="width:18px;margin-right:8px"></i> Home</a>
+  <a href="#updates" onclick="closeMenu()"><i class="fa-solid fa-bullhorn" style="width:18px;margin-right:8px"></i> Updates</a>
+  <a href="#connect" onclick="closeMenu()"><i class="fa-solid fa-plug" style="width:18px;margin-right:8px"></i> Tutorial</a>
+  <a href="#team" onclick="closeMenu()"><i class="fa-solid fa-users" style="width:18px;margin-right:8px"></i> Team</a>
+  <a href="#support" onclick="closeMenu()"><i class="fa-solid fa-headset" style="width:18px;margin-right:8px"></i> Support</a>
+  <a href="#faq" onclick="closeMenu()"><i class="fa-solid fa-circle-question" style="width:18px;margin-right:8px"></i> FAQ</a>
+</div>
+
+<!-- ====== HERO ====== -->
+<section id="hero">
+  <!-- TO CHANGE LOGO: replace src below -->
+  <!-- <img src="your-logo.png" alt="LIKEPS" class="hero-logo-img"> -->
+  <div class="hero-logo-text">LIKEPS</div>
+  <div class="hero-tagline">Private Server</div>
+  <div class="server-badge"><span class="dot"></span>SERVER ONLINE</div>
+  <div class="hero-welcome">Welcome Players — Let's Play!</div>
+  <div class="hero-btns">
+    <a href="#connect" class="btn-primary">
+      <i class="fa-solid fa-play"></i> Play Now
+    </a>
+    <a href="https://discord.gg/uGer7ysr3" target="_blank" class="btn-secondary">
+      <i class="fa-brands fa-discord"></i> Join Discord
+    </a>
+  </div>
+</section>
+
+<!-- ====== STATS ====== -->
+<div id="stats">
+  <div class="stat-card">
+    <i class="fa-solid fa-users"></i>
+    <span>500+</span>
+    <span class="stat-label">Active Players</span>
+  </div>
+  <div class="stat-card">
+    <i class="fa-solid fa-server"></i>
+    <span>99.9%</span>
+    <span class="stat-label">Server Uptime</span>
+  </div>
+  <div class="stat-card">
+    <i class="fa-solid fa-star"></i>
+    <span>5.0</span>
+    <span class="stat-label">Community Rating</span>
+  </div>
+  <div class="chevron-down"><i class="fa-solid fa-chevron-down"></i></div>
+</div>
+
+<!-- ====== UPDATES ====== -->
+<section id="updates">
+  <div class="section-label-btn"><i class="fa-solid fa-bullhorn"></i> Latest Updates</div>
+  <h2 class="section-title">What's New</h2>
+  <p class="section-sub">New items, features, and events — check out what we shipped recently.</p>
+  <br>
+  <div class="update-slider-nav">
+    <button class="slider-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="slider-dots">
+      <div class="slider-dot active" id="dot-0"></div>
+      <div class="slider-dot" id="dot-1"></div>
+      <div class="slider-dot" id="dot-2"></div>
+    </div>
+    <button class="slider-btn" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
+  <!-- Update Card 1 -->
+  <div class="update-card active" id="slide-0">
+    <div class="update-card-header">
+      <div class="update-icon-box"><i class="fa-solid fa-newspaper"></i></div>
+      <div>
+        <div class="update-type-badge">UPDATE</div>
+        <div class="update-date">January 7, 2026</div>
+      </div>
+    </div>
+    <!-- TO CHANGE BANNER: replace src in img below or place a <img src="banner.png"> inside .update-banner -->
+    <div class="update-title-text">Daily Rewards is Here!</div>
+    <div class="update-banner" style="background:rgba(80,20,20,0.5);">
+      <i class="fa-solid fa-gift" style="font-size:40px;opacity:0.4;color:var(--gold)"></i>
+      <!-- <img src="your-update-banner.png" alt="Daily Reward Banner"> -->
+    </div>
+    <div class="update-body">
+      <b>Halo Players!</b> Fitur <i>Daily Rewards</i> sudah hadir — cukup ketik
+      <span class="update-highlight">/daily</span> di game untuk klaim hadiah gratis setiap hari.
+      Makin rajin login, makin besar hadiahnya!
+    </div>
+    <div class="update-subtitle">Hadiah yang bisa kamu klaim:</div>
+    <ul class="update-list">
+      <li>Gacha Block</li>
+      <li>Special Role</li>
+      <li>Legendary Item</li>
+      <li>Magplant 15K</li>
+      <li>like gem Lock</li>
+    </ul>
+  </div>
+
+  <!-- Update Card 2 -->
+  <div class="update-card" id="slide-1">
+    <div class="update-card-header">
+      <div class="update-icon-box"><i class="fa-solid fa-newspaper"></i></div>
+      <div>
+        <div class="update-type-badge">UPDATE</div>
+        <div class="update-date">January 5, 2026</div>
+      </div>
+    </div>
+    <div class="update-title-text">New Custom Item: Shadow Wings</div>
+    <div class="update-banner" style="background:rgba(20,20,60,0.5);">
+      <i class="fa-solid fa-shield-halved" style="font-size:40px;opacity:0.4;color:#7b5fff"></i>
+    </div>
+    <div class="update-body">
+      <b>Shadow Wings</b> sekarang tersedia — efek <b>x150 Gems + x100 XP</b> sekaligus,
+      dan bisa di-craft gratis dari bahan boss drop!
+    </div>
+    <div class="update-subtitle">Detail Item</div>
+    <ul class="update-list">
+      <li><b>Type:</b> WINGS</li>
+      <li><b>Effect:</b> x150 Gems + x100 XP</li>
+      <li><b>Craftable:</b> Yes, free from boss drop</li>
+    </ul>
+    <div class="update-subtitle">Recipe to Craft</div>
+    <ul class="update-list">
+      <li>3x Shadow Crystal</li>
+      <li>5x Dark Essence</li>
+      <li>1x Dream Gem Lock</li>
+    </ul>
+  </div>
+
+  <!-- Update Card 3 -->
+  <div class="update-card" id="slide-2">
+    <div class="update-card-header">
+      <div class="update-icon-box"><i class="fa-solid fa-newspaper"></i></div>
+      <div>
+        <div class="update-type-badge">UPDATE</div>
+        <div class="update-date">January 6, 2026</div>
+      </div>
+    </div>
+    <div class="update-title-text">New Item: Phantom Boots</div>
+    <div class="update-banner" style="background:rgba(20,40,20,0.5);">
+      <i class="fa-solid fa-shoe-prints" style="font-size:40px;opacity:0.4;color:#5aff9a"></i>
+    </div>
+    <div class="update-body">
+      Item baru <b>Phantom Boots</b> hadir dengan efek <b>x10 Gems</b> —
+      dan bisa kalian craft sendiri secara gratis!
+    </div>
+    <div class="update-subtitle">Detail Item</div>
+    <ul class="update-list">
+      <li><b>Type:</b> SHOES</li>
+      <li><b>Effect:</b> x50 Gems</li>
+    </ul>
+    <div class="update-subtitle">Recipe to Craft</div>
+    <ul class="update-list">
+      <li>1x Radioactive Chemical</li>
+      <li>25x Mysterious Chemical</li>
+      <li>1x Dream Gem Lock</li>
+    </ul>
+    <div class="connect-note">Note: Radioactive Chemical bisa didapat dari geigering.</div>
+  </div>
+</section>
+
+<!-- ====== HOW TO CONNECT ====== -->
+<section id="connect">
+  <h2 class="section-title" style="text-align:center">How to Connect</h2>
+  <p class="connect-intro">Pilih perangkatmu — setup cuma butuh beberapa langkah, tanpa root atau jailbreak.</p>
+
+  <!-- PowerTunnel Android -->
+  <div class="connect-card">
+    <div class="connect-card-header">
+      <div class="connect-icon-box bg-green"><i class="fa-solid fa-bolt"></i></div>
+      <div class="connect-card-title">PowerTunnel (Android)</div>
+    </div>
+    <ol class="connect-steps">
+      <li><span class="step-num">1</span><span>Install <span class="highlight-link">PowerTunnel APK</span></span></li>
+      <li><span class="step-num">2</span><span>Buka app &rarr; tap menu &equiv; &rarr; tap ikon host settings</span></li>
+      <li>
+        <span class="step-num">3</span>
+        <span>Paste URL di bawah, atur update period ke "On Start"
+          <div class="code-block">https://gtpshost.com/raw/LIKEPS-GH</div>
+        </span>
+      </li>
+      <li><span class="step-num">4</span><span>Tap Connect lalu buka game — done!</span></li>
+    </ol>
+  </div>
+
+  <!-- Virtual Host Android -->
+  <div class="connect-card">
+    <div class="connect-card-header">
+      <div class="connect-icon-box bg-blue"><i class="fa-solid fa-globe"></i></div>
+      <div class="connect-card-title">Virtual Host (Android)</div>
+    </div>
+    <ol class="connect-steps">
+      <li><span class="step-num">1</span><span>Install <span class="highlight-link">Virtual Host APK</span></span></li>
+      <li><span class="step-num">2</span><span>Buka app &rarr; tap SELECT HOSTS FILE</span></li>
+      <li>
+        <span class="step-num">3</span>
+        <span>Pilih "Download hosts from URL" lalu paste:
+          <div class="code-block">https://gtpshost.com/d/LIKEPS-GH</div>
+        </span>
+      </li>
+      <li><span class="step-num">4</span><span>Aktifkan dan buka game — done!</span></li>
+    </ol>
+  </div>
+
+  <!-- Windows -->
+  <div class="connect-card">
+    <div class="connect-card-header">
+      <div class="connect-icon-box bg-win"><i class="fa-brands fa-windows"></i></div>
+      <div class="connect-card-title">Windows</div>
+    </div>
+    <ol class="connect-steps">
+      <li><span class="step-num">1</span><span>Tekan Win+R lalu paste path berikut:
+        <div class="code-block">C:\Windows\System32\drivers\etc</div>
+      </span></li>
+      <li><span class="step-num">2</span><span>Klik kanan file "hosts" &rarr; Open with Notepad (Run as Admin)</span></li>
+      <li>
+        <span class="step-num">3</span>
+        <span>Tambahkan di baris paling bawah:
+          <div class="code-block">15.235.166.218 www.growtopia1.com<br>15.235.166.218 www.growtopia2.com</div>
+        </span>
+      </li>
+      <li><span class="step-num">4</span><span>Save &rarr; buka game — done!</span></li>
+    </ol>
+  </div>
+
+  <!-- iOS Surge 5 -->
+  <div class="connect-card">
+    <div class="connect-card-header">
+      <div class="connect-icon-box bg-apple"><i class="fa-brands fa-apple"></i></div>
+      <div class="connect-card-title">Surge 5 (iOS)</div>
+    </div>
+    <ol class="connect-steps">
+      <li><span class="step-num">1</span><span>Download <span class="highlight-link">Surge 5 dari App Store</span></span></li>
+      <li><span class="step-num">2</span><span>Tap OK &rarr; Default.conf &rarr; IMPORT &rarr; Download Profile from URL</span></li>
+      <li>
+        <span class="step-num">3</span>
+        <span>Paste URL berikut:
+          <div class="code-block">https://gtpshost.com/ios/LIKEPS-GH</div>
+        </span>
+      </li>
+      <li><span class="step-num">4</span><span>Aktifkan proxy lalu buka game — done!</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ====== TEAM ====== -->
+<section id="team">
+  <h2 class="section-title">The Team</h2>
+  <p class="team-subtitle">Orang-orang di balik LIKEPS yang menjaga server tetap berjalan dan seru setiap hari.</p>
+  <div class="team-grid">
+    <!-- TO CHANGE AVATAR: replace src in img tag or use .team-avatar-placeholder -->
+    <div class="team-card">
+      <div class="team-avatar-placeholder">A</div>
+      <!-- <div class="team-avatar"><img src="member1.png" alt="Owner"></div> -->
+      <div class="team-name">FER</div>
+      <div class="team-role role-owner"><i class="fa-solid fa-crown"></i> Owner</div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar-placeholder">T</div>
+      <!-- <div class="team-avatar"><img src="member2.png" alt="Coder"></div> -->
+      <div class="team-name">BRIGHVER</div>
+      <div class="team-role role-coder"><i class="fa-solid fa-code"></i> Coder</div>
+    </div>
+    <div class="team-card team-card-single">
+      <div class="team-avatar-placeholder">V</div>
+      <!-- <div class="team-avatar"><img src="member3.png" alt="Staff"></div> -->
+      <div class="team-name">FATAH</div>
+      <div class="team-role role-staff"><i class="fa-solid fa-shield-halved"></i> Staff</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SUPPORT ====== -->
+<section id="support">
+  <h2 class="section-title">Butuh Bantuan?</h2>
+  <p class="section-sub" style="margin:0 auto 10px;text-align:center">Tim support kami siap membantu lewat Discord, WhatsApp, atau langsung di server.</p>
+  <div class="support-center-logo">LIKEPS</div>
+  <div class="support-card">
+    <div style="font-size:42px;margin-bottom:12px"><i class="fa-solid fa-headset" style="color:var(--red-main)"></i></div>
+    <div class="support-card-title">Ada masalah atau perlu recovery akun?</div>
+    <div class="support-card-text">
+      Cara tercepat untuk mendapat bantuan adalah lewat Discord kami.
+      <b>Buka ticket</b> di channel <span>#support</span> dan tim kami akan segera merespons.
+    </div>
+    <div class="support-btns">
+      <a href="https://discord.gg/uGer7ysr3" target="_blank" class="supp-btn btn-discord">
+        <div class="supp-btn-inner"><i class="fa-brands fa-discord"></i> Discord</div>
+        <div class="supp-btn-label">Ticket Support</div>
+      </a>
+      <a href="#" class="supp-btn btn-shop">
+        <div class="supp-btn-inner"><i class="fa-solid fa-cart-shopping"></i> LIKEPS</div>
+        <div class="supp-btn-label">Shop</div>
+      </a>
+      <a href="https://chat.whatsapp.com/CPz78I69cCwIadANxlX2IZ" target="_blank" class="supp-btn btn-wa">
+        <div class="supp-btn-inner"><i class="fa-brands fa-whatsapp"></i> WhatsApp</div>
+        <div class="supp-btn-label">Community Group</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FAQ ====== -->
+<section id="faq">
+  <div style="text-align:center">
+    <h2 class="section-title">Umum</h2>
+    <p class="faq-section-label">Jawaban singkat untuk pertanyaan yang sering ditanyakan seputar LIKEPS.</p>
+    <div class="faq-bot-img">
+      <div class="faq-bot-icon"><i class="fa-solid fa-robot"></i></div>
+    </div>
+  </div>
+  <div class="faq-card-header">
+    <i class="fa-solid fa-circle-question" style="color:var(--gold);font-size:18px"></i>
+    <span style="font-weight:800;font-size:16px">Frequently Asked Questions</span>
+    <div class="faq-title-badge">LIKEPS</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Gimana cara connect ke LIKEPS?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        Pilih device kamu di bagian Tutorial di atas — ada panduan untuk Android (PowerTunnel / Virtual Host), Windows (edit hosts file), dan iOS (Surge 5). Setup-nya cuma beberapa menit, tanpa root atau jailbreak.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>LIKEPS gratis atau bayar?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        LIKEPS sepenuhnya gratis dimainkan! Kamu bisa main tanpa biaya apapun. Ada shop opsional untuk item-item eksklusif.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Akun saya hilang, bisa di-recover?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        Bisa! Hubungi tim support kami lewat Discord di channel #support atau WhatsApp. Siapkan bukti kepemilikan akun dan tim kami akan membantu proses recovery.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Apakah trading di sini aman?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        Ya, trading di LIKEPS aman. Server kami memiliki sistem anti-scam dan staff aktif yang memantau setiap hari. Laporkan jika ada kecurangan.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Apa yang bikin LIKEPS beda dari server lain?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        LIKEPS menawarkan custom items eksklusif, sistem daily rewards, event rutin, komunitas aktif, dan uptime 99.9%. Tim kami juga responsif dan selalu mendengar masukan pemain.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Berapa lama respon dari tim support?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        Biasanya dalam 1-24 jam. Untuk urusan mendesak, buka ticket di Discord untuk respon tercepat.
+      </div>
+    </div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFaq(this)">
+      <span>Ada rules yang harus diketahui?</span>
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-answer">
+      <div class="faq-answer-inner">
+        Ya! Dilarang scam, hack, exploit bug, dan spam. Hargai sesama pemain. Rules lengkap ada di channel #rules di Discord kami.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer>
+  <!-- TO CHANGE FOOTER LOGO: add an img tag here -->
+  <div class="footer-logo">LIKEPS</div>
+  <p class="footer-desc">Growtopia Private Server dengan custom items, daily rewards, dan komunitas aktif. Main gratis di Android, iOS & PC.</p>
+  <div class="footer-socials">
+    <a href="#" class="social-btn"><i class="fa-brands fa-discord"></i></a>
+    <a href="#" class="social-btn"><i class="fa-brands fa-youtube"></i></a>
+    <a href="#" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
+    <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+  </div>
+  <div class="footer-links">
+    <div class="footer-col">
+      <div class="footer-col-title">Quick Links</div>
+      <a href="#hero">Home</a>
+      <a href="#connect">Tutorial</a>
+      <a href="#team">Team</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Resources</div>
+      <a href="#connect">Download</a>
+      <a href="#support">Shop</a>
+      <a href="#faq">Rules</a>
+      <a href="#">Wiki</a>
+    </div>
+  </div>
+  <hr class="footer-divider">
+  <div class="footer-bottom">
+    &copy; 2025 - 2026 LIKEPS Private Server. All rights reserved.<br>
+    LIKEPS is a fan project and is not affiliated with Growtopia or Ubisoft Entertainment.<br>
+    Built with <span style="color:var(--red-main)">&hearts;</span> by LIKEPS Team
+  </div>
+</footer>
+
+<!-- ====== MUSIC BAR ====== -->
+<div id="music-bar">
+  <button class="music-btn" id="music-toggle" onclick="toggleMusic()">
+    <i class="fa-solid fa-pause" id="music-icon"></i>
+  </button>
+  <div class="music-info">
+    <!-- TO CHANGE MUSIC NAME: edit the text below -->
+    <b id="music-title">LIKEPS Theme</b>
+    <span>Now Playing</span>
+  </div>
+  <div class="music-eq">
+    <div class="eq-bar" id="eq1"></div>
+    <div class="eq-bar" id="eq2"></div>
+    <div class="eq-bar" id="eq3"></div>
+  </div>
+</div>
+
+<!-- ====== SCROLL TO TOP ====== -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<!-- ====== SCRIPTS ====== -->
+<script>
+// ---- ENTER SITE & MUSIC ----
+function enterSite() {
+  document.getElementById('intro-overlay').classList.add('hidden');
+  const music = document.getElementById('bg-music');
+  music.volume = 0.4;
+  music.play().catch(() => {});
+}
+
+// ---- MUSIC TOGGLE ----
+let musicPlaying = true;
+function toggleMusic() {
+  const music = document.getElementById('bg-music');
+  const icon = document.getElementById('music-icon');
+  const eqs = document.querySelectorAll('.eq-bar');
+  if (musicPlaying) {
+    music.pause();
+    icon.className = 'fa-solid fa-play';
+    eqs.forEach(e => e.classList.add('paused'));
+  } else {
+    music.play();
+    icon.className = 'fa-solid fa-pause';
+    eqs.forEach(e => e.classList.remove('paused'));
+  }
+  musicPlaying = !musicPlaying;
+}
+
+// ---- NAVBAR ----
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+// ---- SLIDER ----
+let currentSlide = 0;
+const totalSlides = 3;
+function showSlide(n) {
+  document.getElementById('slide-' + currentSlide).classList.remove('active');
+  document.getElementById('dot-' + currentSlide).classList.remove('active');
+  currentSlide = (n + totalSlides) % totalSlides;
+  document.getElementById('slide-' + currentSlide).classList.add('active');
+  document.getElementById('dot-' + currentSlide).classList.add('active');
+}
+function nextSlide() { showSlide(currentSlide + 1); }
+function prevSlide() { showSlide(currentSlide - 1); }
+setInterval(() => nextSlide(), 5000);
+
+// ---- FAQ ----
+function toggleFaq(el) {
+  const answer = el.nextElementSibling;
+  const toggle = el.querySelector('.faq-toggle');
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-toggle').forEach(t => t.classList.remove('open'));
+  if (!isOpen) {
+    answer.classList.add('open');
+    toggle.classList.add('open');
+  }
+}
+
+// ---- SCROLL TO TOP ----
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('scroll-top');
+  btn.classList.toggle('show', window.scrollY > 300);
+});
+
+// ---- NAVBAR SHADOW ON SCROLL ----
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.style.boxShadow = window.scrollY > 10 ? '0 4px 24px rgba(0,0,0,0.5)' : 'none';
+});
+</script>
+</body>
+</html>
